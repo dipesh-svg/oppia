@@ -62,6 +62,9 @@ const selectRubricDifficultySelector = '.e2e-test-select-rubric-difficulty';
 const rteSelector = '.e2e-test-rte';
 const saveRubricExplanationButton = '.e2e-test-save-rubric-explanation-button';
 const saveOrPublishSkillSelector = '.e2e-test-save-or-publish-skill';
+const createNewSkillButton = '.e2e-test-create-skill-button-circle';
+const createNewSkillMobileButton =
+  '.e2e-test-mobile-create-skill-button-secondary';
 const commitMessageInputSelector = '.e2e-test-commit-message-input';
 const closeSaveModalButtonSelector = '.e2e-test-close-save-modal-button';
 const navigationContainerSelector = '.e2e-test-mobile-navigation-bar-container';
@@ -395,6 +398,26 @@ export class CurriculumAdmin extends TopicManager {
     await this.expectToastMessage('Changes Saved.');
     await this.expectElementToBeVisible(closeSaveModalButtonSelector, false);
     showMessage('Skill updated successfully.');
+  }
+
+  /**
+   * Creates a skill from the skills tab of the topics and skills dashboard,
+   * without assigning it to a topic.
+   * @param {string} skillName - The name of the skill.
+   * @param {string} reviewMaterial - The review material of the skill.
+   */
+  async createSkillFromSkillsDashboard(
+    skillName: string,
+    reviewMaterial: string
+  ): Promise<void> {
+    const createSkillButton = this.isViewportAtMobileWidth()
+      ? createNewSkillMobileButton
+      : createNewSkillButton;
+
+    await this.navigateToTopicsAndSkillsDashboardPageAsTopicManager();
+    await this.navigateToSkillsTab();
+    await this.clickOnElementWithSelector(createSkillButton);
+    await this.fillSkillInfoAndSubmit(skillName, reviewMaterial);
   }
 }
 
