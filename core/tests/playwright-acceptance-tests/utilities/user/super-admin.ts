@@ -143,7 +143,11 @@ export class SuperAdmin extends LoggedInUser {
       throw new Error('Select element not found');
     }
 
-    await this.expectElementToBeVisible('.e2e-test-select-topic option');
+    // Options inside a native select never count as visible in Playwright,
+    // so wait for them to be in the DOM instead.
+    await this.expectElementToBeAttachedInDOM(
+      `${selectTopicForAssignmentSelector} option`
+    );
     const optionElements = await selectElement.$$('option');
     if (!optionElements.length) {
       throw new Error('No options found in the select element');
