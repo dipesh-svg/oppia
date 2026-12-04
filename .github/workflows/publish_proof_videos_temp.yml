@@ -1,0 +1,43 @@
+# Temporary workflow (not for PR): publishes the proof videos from a stress
+# test run as release assets on this fork.
+name: Publish proof videos (temporary)
+on:
+  push:
+    branches:
+      - video-proof-assign-unassign-merge-skills
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download video artifacts from the stress test run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: videos_*
+          run-id: 47283729685
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: videos
+      - name: Name each video by viewport and length
+        run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          mkdir -p out
+          find videos -type f -name '*.webm' -print0 | while IFS= read -r -d '' f; do
+            case "$f" in *desktop*) vp=desktop ;; *) vp=mobile ;; esac
+            t=$(ffmpeg -i "$f" -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1 | cut -d= -f2)
+            secs=$(echo "$t" | awk -F: '{printf "%04d", $1*3600+$2*60+$3}')
+            h=$(basename "$f" .webm | cut -c1-8)
+            cp "$f" "out/${vp}-${secs}s-${h}.webm"
+          done
+          ls -l out
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create assign-unassign-merge-skills-proofs \
+            --repo "$GITHUB_REPOSITORY" --prerelease \
+            --target migrate-assign-unassign-merge-skills-playwright \
+            --title "assign-unassign-merge-skills proofs" \
+            --notes "Videos recorded in CI by stress test run 47283729685." \
+            out/*.webm
