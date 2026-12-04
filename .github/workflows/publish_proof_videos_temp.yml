@@ -25,9 +25,9 @@ jobs:
           mkdir -p out
           find videos -type f -name '*.webm' -print0 | while IFS= read -r -d '' f; do
             case "$f" in *desktop*) vp=desktop ;; *) vp=mobile ;; esac
-            t=$(ffmpeg -i "$f" -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1 | cut -d= -f2)
+            t=$(ffmpeg -nostdin -i "$f" -f null - 2>&1 | grep -o 'time=[0-9:.]*' | tail -1 | cut -d= -f2)
             secs=$(echo "$t" | awk -F: '{printf "%04d", $1*3600+$2*60+$3}')
-            h=$(basename "$f" .webm | cut -c1-8)
+            h=$(basename "$f" .webm | sed 's/^page@//' | cut -c1-8)
             cp "$f" "out/${vp}-${secs}s-${h}.webm"
           done
           ls -l out
