@@ -40,6 +40,7 @@ import {TranslationLanguageService} from './services/translation-language.servic
 @Component({
   selector: 'oppia-translation-tab',
   templateUrl: './translation-tab.component.html',
+  styleUrls: ['./translation-tab.component.css'],
 })
 export class TranslationTabComponent implements OnInit, OnDestroy {
   directiveSubscriptions = new Subscription();
@@ -54,6 +55,7 @@ export class TranslationTabComponent implements OnInit, OnDestroy {
     canVoiceover: boolean;
   };
   languageAccentsAreLoading: boolean = false;
+  mobileGraphIsOpen: boolean = false;
 
   constructor(
     private pageContextService: PageContextService,
@@ -115,6 +117,13 @@ export class TranslationTabComponent implements OnInit, OnDestroy {
 
     if (this.editabilityService.inTutorialMode()) {
       this.startTutorial();
+    }
+  }
+
+  toggleMobileGraph(): void {
+    this.mobileGraphIsOpen = !this.mobileGraphIsOpen;
+    if (this.mobileGraphIsOpen) {
+      this.routerService.onCenterGraph.emit();
     }
   }
 

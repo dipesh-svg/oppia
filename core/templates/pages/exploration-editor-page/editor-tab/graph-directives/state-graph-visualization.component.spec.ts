@@ -220,20 +220,8 @@ describe('State Graph Visualization Component when graph is redrawn', () => {
     component.showTranslationWarnings = true;
     component.mainScreen = {
       nativeElement: {
-        height: {
-          baseVal: {
-            convertToSpecifiedUnits(value: number) {
-              return 1000;
-            },
-          },
-        },
-        width: {
-          baseVal: {
-            convertToSpecifiedUnits(value: number) {
-              return 1000;
-            },
-          },
-        },
+        height: {baseVal: {value: 1000}},
+        width: {baseVal: {value: 1000}},
       },
     };
 
@@ -290,6 +278,26 @@ describe('State Graph Visualization Component when graph is redrawn', () => {
     flush();
     fixture.destroy();
   }));
+
+  it('should preserve percentage sizes when measuring a hidden graph', () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    svg.setAttribute('width', '320');
+    svg.setAttribute('height', '400');
+    rect.setAttribute('width', '100%');
+    rect.setAttribute('height', '100%');
+    svg.appendChild(rect);
+    fixture.nativeElement.appendChild(svg);
+    component.mainScreen = {nativeElement: rect};
+
+    svg.style.display = 'none';
+    component.getElementDimensions();
+    svg.style.display = 'block';
+
+    expect(rect.getAttribute('width')).toBe('100%');
+    expect(rect.getAttribute('height')).toBe('100%');
+    expect(component.getElementDimensions()).toEqual({w: 320, h: 400});
+  });
 
   it('should call redrawGraph when graphData has updated', fakeAsync(() => {
     spyOn(component, 'redrawGraph').and.stub();

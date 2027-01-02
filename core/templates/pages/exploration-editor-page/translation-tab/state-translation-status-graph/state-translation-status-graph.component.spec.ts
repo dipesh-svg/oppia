@@ -124,12 +124,14 @@ describe('State Translation Status Graph Component', () => {
         ' on state in map',
       () => {
         spyOn(stateEditorService, 'setActiveStateName');
+        spyOn(component.stateSelected, 'emit');
         component.onClickStateInMap('State2');
 
         expect(stateEditorService.setActiveStateName).toHaveBeenCalledWith(
           'State2'
         );
         expect(refreshStateTranslationSpy).toHaveBeenCalled();
+        expect(component.stateSelected.emit).toHaveBeenCalledTimes(1);
       }
     );
   });
@@ -158,10 +160,12 @@ describe('State Translation Status Graph Component', () => {
 
     it('should show translation tab busy modal when clicking on state in map', () => {
       spyOn(stateEditorService, 'setActiveStateName');
+      spyOn(component.stateSelected, 'emit');
       component.onClickStateInMap('State2');
 
       expect(stateEditorService.setActiveStateName).not.toHaveBeenCalled();
       expect(showTranslationTabBusyModalspy).toHaveBeenCalled();
+      expect(component.stateSelected.emit).not.toHaveBeenCalled();
     });
 
     it('should throw error if state name is null', fakeAsync(() => {

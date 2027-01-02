@@ -264,15 +264,12 @@ export class StateGraphVisualization implements OnInit, OnDestroy {
   }
 
   getElementDimensions(): ElementDimensions {
-    let height = this.mainScreen.nativeElement.height.baseVal;
-    let width = this.mainScreen.nativeElement.width.baseVal;
-
-    height.convertToSpecifiedUnits(SVGLength.SVG_LENGTHTYPE_PX);
-    width.convertToSpecifiedUnits(SVGLength.SVG_LENGTHTYPE_PX);
-
+    // Converting the SVG lengths to pixels would freeze a hidden graph at
+    // zero size. Read the current pixel values without changing its units.
+    const rect: SVGRectElement = this.mainScreen.nativeElement;
     return {
-      h: Number(height.valueInSpecifiedUnits),
-      w: Number(width.valueInSpecifiedUnits),
+      h: rect.height.baseVal.value,
+      w: rect.width.baseVal.value,
     };
   }
 

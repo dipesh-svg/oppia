@@ -16,7 +16,7 @@
  * @fileoverview Compoennt for the state translation status graph.
  */
 
-import {Component, Input} from '@angular/core';
+import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {StateEditorService} from 'components/state-editor/state-editor-properties-services/state-editor.service';
 import {ExplorationStatesService} from 'pages/exploration-editor-page/services/exploration-states.service';
 import {GraphDataService} from 'pages/exploration-editor-page/services/graph-data.service';
@@ -33,6 +33,7 @@ export class StateTranslationStatusGraphComponent {
   // and we need to do non-null assertion. For more information, see
   // https://github.com/oppia/oppia/wiki/Guide-on-defining-types#ts-7-1
   @Input() isTranslationTabBusy!: boolean;
+  @Output() stateSelected = new EventEmitter<void>();
 
   constructor(
     private explorationStatesService: ExplorationStatesService,
@@ -64,6 +65,7 @@ export class StateTranslationStatusGraphComponent {
 
     if (stateName && stateData) {
       this.stateEditorService.onRefreshStateTranslation.emit();
+      this.stateSelected.emit();
     }
     this.routerService.onCenterGraph.emit();
   }

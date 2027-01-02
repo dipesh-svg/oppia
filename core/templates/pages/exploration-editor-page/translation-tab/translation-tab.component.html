@@ -44,12 +44,22 @@
     <oppia-translator-overview [isTranslationTabBusy]="isTranslationTabBusy" id="translationTabOverview"></oppia-translator-overview>
   </div>
   <div class="row" id="translationTabTourContainer">
-    <div class="col-lg-8 col-md-8 col-sm-8">
+    <div class="col-md-8">
       <oppia-state-translation [isTranslationTabBusy]="isTranslationTabBusy"></oppia-state-translation>
     </div>
-    <div class="col-lg-4 col-md-4 col-sm-4">
-      <div class="oppia-editor-sidebar d-none d-md-block">
-        <oppia-state-translation-status-graph id="translationTabStatusGraph" [isTranslationTabBusy]="isTranslationTabBusy"></oppia-state-translation-status-graph>
+    <div class="col-md-4 order-first order-md-0">
+      <button type="button" class="btn btn-secondary d-block d-md-none mx-auto my-3"
+              aria-controls="translationTabStatusGraph"
+              [attr.aria-expanded]="mobileGraphIsOpen"
+              (click)="toggleMobileGraph()">
+        Choose a card
+        <i class="fas" [ngClass]="mobileGraphIsOpen ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
+      </button>
+      <div class="oppia-editor-sidebar d-md-block" [class.d-none]="!mobileGraphIsOpen">
+        <oppia-state-translation-status-graph id="translationTabStatusGraph"
+                                              [isTranslationTabBusy]="isTranslationTabBusy"
+                                              (stateSelected)="mobileGraphIsOpen = false">
+        </oppia-state-translation-status-graph>
       </div>
     </div>
     <attribution-guide></attribution-guide>

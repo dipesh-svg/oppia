@@ -1,0 +1,7 @@
+@media (max-width: 767.98px) {
+  .oppia-editor-sidebar {
+    margin: 0 auto;
+    position: static;
+    width: calc(100% - 32px);
+  }
+}

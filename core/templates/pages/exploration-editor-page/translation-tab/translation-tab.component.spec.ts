@@ -309,6 +309,56 @@ describe('Translation tab component', () => {
     component.ngOnDestroy();
   });
 
+  it('should let mobile users open and close the card graph', async () => {
+    await fixture.whenStable();
+    component.initTranslationTab();
+    fixture.detectChanges();
+
+    const tab: HTMLElement = fixture.nativeElement;
+    const toggle = tab.querySelector<HTMLButtonElement>(
+      'button[aria-controls="translationTabStatusGraph"]'
+    );
+    const sidebar = tab.querySelector('.oppia-editor-sidebar');
+    expect(toggle).toBeTruthy();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar?.classList.contains('d-none')).toBeTrue();
+
+    spyOn(routerService.onCenterGraph, 'emit');
+    toggle?.click();
+    fixture.detectChanges();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+    expect(sidebar?.classList.contains('d-none')).toBeFalse();
+    expect(routerService.onCenterGraph.emit).toHaveBeenCalledTimes(1);
+
+    toggle?.click();
+    fixture.detectChanges();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar?.classList.contains('d-none')).toBeTrue();
+    expect(routerService.onCenterGraph.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('should close the mobile graph after a card is selected', async () => {
+    await fixture.whenStable();
+    component.initTranslationTab();
+    fixture.detectChanges();
+
+    const tab: HTMLElement = fixture.nativeElement;
+    const toggle = tab.querySelector<HTMLButtonElement>(
+      'button[aria-controls="translationTabStatusGraph"]'
+    );
+    toggle?.click();
+    fixture.detectChanges();
+    expect(toggle?.getAttribute('aria-expanded')).toBe('true');
+
+    tab
+      .querySelector('#translationTabStatusGraph')
+      ?.dispatchEvent(new Event('stateSelected'));
+    fixture.detectChanges();
+
+    expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+    expect(tab.querySelector('.oppia-editor-sidebar.d-none')).toBeTruthy();
+  });
+
   it('should initialize component properties after controller is initialized', () => {
     spyOn(
       userExplorationPermissionsService,
